@@ -51,20 +51,37 @@ function pointerToGamePos(clientX, clientY) {
 }
 
 btnStart.addEventListener("click", () => {
-  if (game.status === "ready") {
-    game.launch(760);
-    audio.launch();
+  if (game.status === "ready" || game.status === "playing") {
+    // On first start or after reset, launch the ball. When playing and ball is active, no-op.
+    if (!game.ball && game.status !== "gameover") {
+      game.launch(760);
+      audio.launch();
+      launchPending = false;
+    } else if (game.status === "ready" || !game.ball) {
+      // Ready state with no ball — start/respawn the ball
+      game.spawnBall();
+      setTimeout(() => game.launch(760), 50);
+      audio.launch();
+      launchPending = false;
+    }
+  } else if (game.status === "gameover") {
+    // Restart after game over
+    game.startGame();
+    game.spawnBall();
+    setTimeout(() => game.launch(760), 100);
+    audio.muted = false;
     launchPending = false;
-  } else if (game.status === "playing" && !launchPending) {
-    // can't relaunch while playing normally, but allow re-launch from ready state only
   }
 });
 
 btnReset.addEventListener("click", () => {
   game.reset();
+  game.ball = null;
+  game.status = "ready";
   audio.muted = false;
   btnMute.textContent = "音效開";
   launchPending = false;
+  selectedCards = []; // clear any selections (not used in pinball but safe)
 });
 
 btnMute.addEventListener("click", () => {
@@ -141,14 +158,23 @@ function loop(ts) {
       // ball was just lost or spawned; play lose sound once per loss
     }
 
-    // Handle ball loss / respawn timing
+    // Handle ball loss / respawn timing — auto-respawn after delay when ready state detected
     if (!game.ball && game.status === "ready" && game.ballNum <= 3) {
       setTimeout(() => {
-        if (game.status === "ready") game.spawnBall();
-      }, 800);
+        if (game.status === "ready") {
+          game.spawnBall();
+          // Auto-launch the respawned ball after a brief moment
+          setTimeout(() => {
+            if (game.ball && game.status === "playing") {
+              game.launch(720);
+              audio.launch();
+            }
+          }, 300);
+        }
+      }, 1000);
     }
 
-    // Play lose sound when transitioning to a new ball number due to drain
+    // Play lose sound when transitioning to a new ball number due to drain — play once per loss event
     if (!game.ball && game.ballNum > 1 && game.ballNum <= 4) {
       audio.loseBall();
     }

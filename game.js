@@ -52,14 +52,27 @@ export class PinballGame {
     this.lastTime = 0;
   }
 
+  startGame() {
+    if (this.status === "gameover") return false;
+    this.score = 0;
+    this.ballNum = 1;
+    this.status = "ready";
+    // Don't auto-spawn ball — let the user click 'launch' to start play.
+    // Ball will be created when launch() is called from the button handler.
+    return true;
+  }
+
   reset() {
     this.score = 0;
     this.ballNum = 1;
     this.status = "ready";
-    this.spawnBall();
+    this.ball = null;
+    this.flippers[0].active = false;
+    this.flippers[1].active = false;
   }
 
   spawnBall() {
+    if (this.ballNum > 3) {
     if (this.ballNum > 3) {
       this.status = "gameover";
       return;
@@ -71,6 +84,13 @@ export class PinballGame {
 
   launch(power = 720) {
     if (this.status !== "playing" && this.status !== "ready") return;
+
+    // Create a ball if one doesn't exist yet (e.g., at game start or after respawn)
+    if (!this.ball) {
+      const launchX = W / 2 + (Math.random() - 0.5) * 40;
+      this.ball = { x: launchX, y: 160, vx: 0, vy: 0 };
+    }
+
     const angle = (-35 + Math.random() * 70) * (Math.PI / 180);
     this.ball.vx = power * Math.sin(angle);
     this.ball.vy = -power * Math.cos(angle);
@@ -184,12 +204,13 @@ export class PinballGame {
     }
 
     // Drain check: bottom gap between ~190 and W-190 below y=575
-    if (this.ball.y > H - 20 && (this.ball.x < 90 || this.ball.x > W - 90)) {
+    if (this.ball && this.ball.y > H - 20 && (this.ball.x < 90 || this.ball.x > W - 90)) {
       this._ballLost();
+      return; // ball lost — exit update early, don't access null ball properties below
     }
 
     // Keep ball above the bottom wall except in drain gap
-    if (this.ball.y > H - 16) {
+    if (this.ball && this.ball.y > H - 16) {
       const nearDrain = this.ball.x < 70 || this.ball.x > W - 70;
       if (!nearDrain) {
         this.ball.y = H - 16;
