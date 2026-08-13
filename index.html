@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta
+      name="description"
+      content="彈珠台：發射、撞釘、入洞得分；致敬小鋼珠玩法類型。純前端 Playgrounds SAM，原創小品。"
+    />
+    <title>彈珠台</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main>
+      <header class="hero">
+        <h1>彈珠台</h1>
+        <p class="tagline">發射 · 針撞 · 進洞 · 純娛樂</p>
+      </header>
+
+      <section class="meter" aria-label="分數">
+        <div class="meter-item">
+          <span class="label">分數</span>
+          <strong id="score">0</strong>
+        </div>
+        <div class="meter-item">
+          <span class="label">命</span>
+          <strong id="ball">1</strong>
+        </div>
+        <div class="meter-actions">
+          <button type="button" id="btn-mute" class="secondary" aria-pressed="true">
+            音效開
+          </button>
+        </div>
+      </section>
+
+      <p id="status" class="status" role="status">點「發射」開始</p>
+
+      <div class="stage">
+        <canvas
+          id="game"
+          width="480"
+          height="640"
+          role="img"
+          aria-label="彈珠台機台"
+        ></canvas>
+      </div>
+
+      <div class="controls">
+        <button type="button" id="btn-start">發射</button>
+        <button type="button" id="btn-reset" class="secondary">重來</button>
+      </div>
+
+      <p class="hint">
+        點「發射」啟動彈板；左右箭頭鍵或 A D 控制翻板接球。將球滾上高分區得分，落入洞口得高分！<br />
+        名稱與盤面為原創小品，致敬「彈珠台」玩法類型，非任一商業機台復刻。
+      </p>
+    </main>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
